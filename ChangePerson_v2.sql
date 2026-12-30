@@ -51,7 +51,6 @@ main_proc:
 BEGIN
     SET CompletedOk = 0;
     SET TransResult = 0;
-    SET NewTransNo = GetTranNo("ChangePerson_v2");
 
     SET PersonExists = 0;
 
@@ -62,6 +61,15 @@ BEGIN
     INTO EffectiveBirthStatus, EffectiveDeathStatus, PersonExists
     FROM humans.persons
     WHERE PersonID = PersonIdIn;
+
+    IF PersonExists = 1 AND PersonDateOfDeathIn < PersonDateOfBirthIn THEN
+        SET CompletedOk = 1;
+        SELECT CompletedOk AS CompletedOk, 400 AS Result,
+               'Overlijdensdatum mag niet voor de geboortedatum liggen' AS ErrorMessage;
+        LEAVE main_proc;
+    END IF;
+
+    SET NewTransNo = GetTranNo("ChangePerson_v2");
 
     IF PersonExists = 0 THEN
         SET CompletedOk = 1;

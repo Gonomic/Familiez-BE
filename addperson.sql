@@ -68,6 +68,12 @@ SET CompletedOk = 0;
 
 SET TransResult = 0;
 
+IF PersonDateOfDeathIn < PersonDateOfBirthIn THEN
+    SET CompletedOk = 1;
+    SELECT CompletedOk;
+    LEAVE main_proc;
+END IF;
+
 SET NewTransNo = GetTranNo("AddPerson");
 
 INSERT INTO humans.testlog 
