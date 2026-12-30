@@ -2,7 +2,7 @@ DELIMITER $$
 CREATE PROCEDURE `InsertPersonDetails`(IN `PersonGivvenNameIn` VARCHAR(25), IN `PersonFamilyNameIn` VARCHAR(50), IN `PersonDateOfBirthIn` DATETIME, IN `PersonPlaceOfBirthIn` VARCHAR(50), IN `PersonDateOfDeathIn` DATETIME, IN `PersonPlaceOfDeathIn` VARCHAR(50), IN `PersonIsMaleIn` TINYINT(1), IN `PersonPhotoIn` LONGBLOB, IN `PersonPartnerIdIn` INT(11), IN `PersonPartnerIn` VARCHAR(50), IN `PersonFatherIdIn` INT(11), IN `PersonFatherIn` VARCHAR(50), IN `PersonMotherIdIn` INT(11), IN `PersonMotherIn` VARCHAR(50))
     SQL SECURITY INVOKER
     COMMENT 'To update the details of a specific person'
-BEGIN
+main_proc: BEGIN
 
 		DECLARE CompletedOk INT;
 
@@ -49,6 +49,12 @@ BEGIN
 		END;
 
 		
+
+		IF DATE(PersonDateOfDeathIn) < DATE(PersonDateOfBirthIn) THEN
+			SET CompletedOk = 1;
+			SELECT CompletedOk, FullNamePerson;
+			LEAVE main_proc;
+		END IF;
 
 		START TRANSACTION;
 

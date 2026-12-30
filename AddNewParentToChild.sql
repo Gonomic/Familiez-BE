@@ -56,14 +56,20 @@ BEGIN
         SELECT CompletedOk, Result, NewPersonID, ErrorMessage;
     END;
 
-    SET NewTransNo = GetTranNo('AddNewParentToChild');
-
-    INSERT INTO humans.testlog (TestLog, TestLogDateTime) VALUES (
-        CONCAT('TransNo-', IFNULL(NewTransNo, 'null'), ': AddNewParentToChild start'),
-        NOW()
-    );
-
     main_proc: BEGIN
+        IF OverlijdensdatumIn < GeboortedatumIn THEN
+            SET CompletedOk = 1;
+            SET Result = 400;
+            SET ErrorMessage = 'Overlijdensdatum mag niet voor de geboortedatum liggen';
+            LEAVE main_proc;
+        END IF;
+
+        SET NewTransNo = GetTranNo('AddNewParentToChild');
+        INSERT INTO humans.testlog (TestLog, TestLogDateTime) VALUES (
+            CONCAT('TransNo-', IFNULL(NewTransNo, 'null'), ': AddNewParentToChild start'),
+            NOW()
+        );
+
         IF KindIdIn IS NULL OR KindIdIn <= 0 THEN
             SET CompletedOk = 1;
             SET Result = 400;

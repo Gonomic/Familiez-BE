@@ -86,6 +86,12 @@ BEGIN
 
 
 
+IF DATE(PersonDateOfDeathIn) < DATE(PersonDateOfBirthIn) THEN
+    SET CompletedOk = 1;
+    SELECT CompletedOk;
+    LEAVE main_proc;
+END IF;
+
 START TRANSACTION;
 
 
